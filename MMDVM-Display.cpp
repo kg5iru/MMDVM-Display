@@ -645,6 +645,12 @@ void CMMDVMDisplay::readHost(const std::string& text)
 			return;
 		}
 
+		if (j.contains("M17") && j["M17"].is_object()) {
+			LogDebug("Identified as an M17 message");
+			parseM17(j["M17"]);
+			return;
+		}
+
 		if (j.contains("POCSAG") && j["POCSAG"].is_object()) {
 			LogDebug("Identified as a POCSAG message");
 			parsePOCSAG(j["POCSAG"]);
@@ -755,6 +761,8 @@ void CMMDVMDisplay::parseRSSI(const nlohmann::json& json)
 			m_display->writeP25RSSI(value);
 		} else if (mode == "NXDN") {
 			m_display->writeNXDNRSSI(value);
+		} else if (mode == "M17") {
+			m_display->writeM17RSSI(value);
 		} else if (mode == "FM") {
 			m_display->writeFMRSSI(value);
 		}
@@ -788,6 +796,8 @@ void CMMDVMDisplay::parseBER(const nlohmann::json& json)
 			m_display->writeP25BER(value);
 		} else if (mode == "NXDN") {
 			m_display->writeNXDNBER(value);
+		} else if (mode == "M17") {
+			m_display->writeM17BER(value);
 		}
 	}
 	catch (std::exception& ex) {
@@ -979,6 +989,34 @@ void CMMDVMDisplay::parseNXDN(const nlohmann::json& json)
 	}
 	catch (std::exception& ex) {
 		LogError("Error parsing NXDN - %s", ex.what());
+	}
+}
+
+void CMMDVMDisplay::parseM17(const nlohmann::json& json)
+{
+	assert(m_display != nullptr);
+
+	try {
+		if (!json.contains("action"))
+			return;
+
+		std::string action = json["action"];
+		if (action == "start" || action == "late_entry") {
+			if (!json.contains("src_callsign") || !json.contains("dst_callsign") ||
+			    !json.contains("source"))
+				return;
+
+			std::string src_callsign = json["src_callsign"];
+			std::string dst_callsign = json["dst_callsign"];
+			std::string source       = json["source"] == "rf" ? "R" : "N";
+
+			m_display->writeM17(src_callsign, dst_callsign, source);
+		} else if (action == "end" || action == "lost") {
+			m_display->clearM17();
+		}
+	}
+	catch (nlohmann::json::exception& ex) {
+		LogError("Error parsing M17 - %s", ex.what());
 	}
 }
 

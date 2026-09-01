@@ -508,6 +508,37 @@ void COLED::clearNXDNInt()
 	m_display.display();
 }
 
+void COLED::writeM17Int(const std::string& source, const std::string& dest, const std::string& type)
+{
+	m_mode = MODE_M17;
+
+	m_display.clearDisplay();
+	m_display.fillRect(0, OLED_LINE2, m_display.width(), m_display.height(), BLACK);
+
+	m_display.setCursor(0, OLED_LINE2);
+	m_display.printf("%s %.10s", type.c_str(), source.c_str());
+
+	m_display.setCursor(0, OLED_LINE3);
+	m_display.printf("  > %.10s", dest.c_str());
+
+	OLED_statusbar();
+
+	m_display.display();
+}
+
+void COLED::clearM17Int()
+{
+	m_display.fillRect(0, OLED_LINE2, m_display.width(), m_display.height(), BLACK);
+
+	m_display.setCursor(40, OLED_LINE3);
+	m_display.print("Standby");
+
+	m_display.setCursor(0, OLED_LINE6);
+	m_display.printf("%s", m_ipaddress.c_str());
+
+	m_display.display();
+}
+
 void COLED::writePOCSAGInt(uint32_t ric, const std::string& message)
 {
 	int pos;
@@ -694,6 +725,8 @@ void COLED::OLED_statusbar()
 		m_display.drawBitmap(0, 0, logo_P25_bmp, 128, 16, WHITE);
 	else if (m_mode == MODE_NXDN)
 		m_display.drawBitmap(0, 0, logo_NXDN_bmp, 128, 16, WHITE);
+	else if (m_mode == MODE_M17)
+		m_display.print("M17");
 	else if (m_mode == MODE_POCSAG)
 		m_display.drawBitmap(0, 0, logo_POCSAG_bmp, 128, 16, WHITE);
 	else if (m_displayLogoScreensaver)
