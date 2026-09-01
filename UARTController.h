@@ -42,7 +42,7 @@ public:
 	virtual void close() override;
 
 #if defined(__APPLE__)
-	virtual int setNonblock(bool nonblock) override;
+	virtual int setNonblock(bool nonblock);
 #endif
 
 protected:
