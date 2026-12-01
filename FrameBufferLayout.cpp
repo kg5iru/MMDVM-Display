@@ -62,7 +62,7 @@ text "$tx"        x=50%+58 y=198 size=S color=ink fit=50%-74
 text "$status"    x=center y=220 size=S align=center color=grey fit=fill
 
 # ---- Call: every single-stream mode (the banner adapts to the mode) -----
-#  D-Star, DMR simplex, System Fusion, P25, NXDN, POCSAG and FM.
+#  D-Star, DMR simplex, System Fusion, P25, NXDN, M17, POCSAG and FM.
 [page call]
 banner
 text "$src"   x=16 y=122 size=M color=ink   fit=100%-32

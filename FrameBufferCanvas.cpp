@@ -360,6 +360,7 @@ static uint16_t accentFor(unsigned char mode)
 	case MODE_YSF:    return RGB(90, 70, 190);   // violet
 	case MODE_P25:    return RGB(225, 120, 0);   // amber
 	case MODE_NXDN:   return RGB(0, 160, 95);    // green
+	case MODE_M17:    return RGB(120, 140, 30);  // olive
 	case MODE_POCSAG: return RGB(210, 60, 120);  // pink
 	case MODE_FM:     return RGB(110, 120, 130); // grey
 	default:          return RGB(25, 160, 225);  // MMDVM blue
@@ -505,6 +506,21 @@ void CFrameBufferCanvas::drawEmblem(unsigned char mode, uint16_t accent, double 
 		fillCircleAA(cx, cy, s * 0.11, darken(accent, 0.06));
 		break;
 	}
+	case MODE_M17: {   // a 4FSK zigzag: five symbols across the four levels
+		static const double lv[] = { 0.0, 1.0, 1.0 / 3.0, 2.0 / 3.0, 0.0 };   // 0 = top
+		double w = s * 0.6, h = s * 0.4, th = s * 0.085;
+		double x0 = cx - w / 2, y0 = cy - h / 2, dx = w / 4;
+		for (int i = 0; i < 4; i++) {
+			double ax = x0 + i * dx, ay = y0 + lv[i] * h, bx = ax + dx, by = y0 + lv[i + 1] * h;
+			double len = std::sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+			double nx = -(by - ay) / len * th / 2, ny = (bx - ax) / len * th / 2;
+			std::vector<double> p = { ax + nx, ay + ny, bx + nx, by + ny, bx - nx, by - ny, ax - nx, ay - ny };
+			fillPolyAA(p, W);
+		}
+		for (int i = 0; i < 5; i++)
+			fillCircleAA(x0 + i * dx, y0 + lv[i] * h, th / 2, W);
+		break;
+	}
 	case MODE_POCSAG: {
 		fillCircleAA(cx, cy + s * 0.16, s * 0.07, W);
 		ringAA(cx, cy + s * 0.16, s * 0.2, s * 0.145, W);
@@ -596,6 +612,7 @@ const char* CFrameBufferCanvas::modeName(unsigned char mode)
 	case MODE_YSF:    return "FUSION";
 	case MODE_P25:    return "P25";
 	case MODE_NXDN:   return "NXDN";
+	case MODE_M17:    return "M17";
 	case MODE_POCSAG: return "POCSAG";
 	case MODE_FM:     return "FM";
 	default:          return "MMDVM";
@@ -1012,6 +1029,21 @@ void CFrameBufferCanvas::writeNXDNInt(const std::string& source, bool group, uns
 void CFrameBufferCanvas::writeNXDNRSSIInt(int rssi) { writeDStarRSSIInt(rssi); }
 void CFrameBufferCanvas::writeNXDNBERInt(float ber) { writeDStarBERInt(ber); }
 void CFrameBufferCanvas::clearNXDNInt() { clearDStarInt(); }
+
+void CFrameBufferCanvas::writeM17Int(const std::string& source, const std::string& dest, const std::string& type)
+{
+	clearCallFields();
+	char buf[128];
+	::snprintf(buf, sizeof(buf), "%s %s", type.c_str(), source.c_str()); setField("src", buf);
+	setField("dst", dest);
+	m_mode = MODE_M17;
+	touchActivity();
+	markDirty();
+}
+
+void CFrameBufferCanvas::writeM17RSSIInt(int rssi) { writeDStarRSSIInt(rssi); }
+void CFrameBufferCanvas::writeM17BERInt(float ber) { writeDStarBERInt(ber); }
+void CFrameBufferCanvas::clearM17Int() { clearDStarInt(); }
 
 void CFrameBufferCanvas::writePOCSAGInt(uint32_t ric, const std::string& message)
 {

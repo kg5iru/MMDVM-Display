@@ -86,7 +86,7 @@ The driver shows one page at a time, chosen by what the hotspot is doing:
 | Page | Shown when |
 |---|---|
 | `idle` | nothing is being received |
-| `call` | **any single-stream mode** is active — D-Star, DMR simplex, System Fusion, P25, NXDN, POCSAG, FM. The `banner` adapts its logo and name to the mode. |
+| `call` | **any single-stream mode** is active — D-Star, DMR simplex, System Fusion, P25, NXDN, M17, POCSAG, FM. The `banner` adapts its logo and name to the mode. |
 | `dmr2` | DMR in **duplex** (both timeslots) |
 | `error` | the modem reported an error |
 | `lockout` | the modem is locked out |
